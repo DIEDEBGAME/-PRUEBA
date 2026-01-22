@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>AR Horror Minecraft</title>
+
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ar.js@3.4.0/aframe/build/aframe-ar.min.js"></script>
+
+<style>
+body { margin: 0; overflow: hidden; }
+
+#warning, #gameover {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: black;
+  color: red;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2em;
+  text-align: center;
+  z-index: 10;
+}
+
+#gameover {
+  display: none;
+  background: rgba(0,0,0,0.9);
+}
+</style>
+</head>
+
+<body>
+
+<!-- ADVERTENCIA -->
+<div id="warning">
+⚠️ ADVERTENCIA ⚠️<br><br>
+JUGAR EN ESPACIO CERRADO<br>
+(ES POR TU SEGURIDAD)<br><br>
+Iniciando en <span id="count">7</span>...
+</div>
+
+<!-- GAME OVER -->
+<div id="gameover">
+☠️ GAME OVER ☠️<br><br>
+EL MONSTRUO TE ATRAPÓ
+</div>
+
+<a-scene
+  embedded
+  arjs="sourceType: webcam; debugUIEnabled: false;"
+  vr-mode-ui="enabled: false">
+
+  <!-- Cámara -->
+  <a-entity id="player" camera position="0 1.6 0"></a-entity>
+
+  <!-- Luz -->
+  <a-light type="ambient" intensity="1"></a-light>
+
+  <!-- Monstruo estilo Minecraft -->
+  <a-box id="monster"
+    position="0 0 -2"
+    width="0.6"
+    height="1"
+    depth="0.6"
+    color="#4b0000">
+  </a-box>
+
+</a-scene>
+
+<script>
+// ⏱️ CUENTA REGRESIVA
+let time = 7;
+const warning = document.getElementById("warning");
+const count = document.getElementById("count");
+const gameoverScreen = document.getElementById("gameover");
+
+const countdown = setInterval(() => {
+  time--;
+  count.textContent = time;
+  if (time <= 0) {
+    clearInterval(countdown);
+    warning.style.display = "none";
+    startGame();
+  }
+}, 1000);
+
+// 🎮 GAME LOGIC
+const monster = document.getElementById("monster");
+const player = document.getElementById("player");
+
+let alive = true;
+
+function distance(a, b) {
+  const dx = a.x - b.x;
+  const dz = a.z - b.z;
+  return Math.sqrt(dx*dx + dz*dz);
+}
+
+function startGame() {
+  requestAnimationFrame(update);
+}
+
+function update() {
+  if (!alive) return;
+
+  const m = monster.object3D.position;
+  const p = player.object3D.position;
+
+  const dist = distance(m, p);
+
+  // PERSECUCIÓN
+  if (dist < 1.2) {
+    m.x += (p.x - m.x) * 0.03;
+    m.z += (p.z - m.z) * 0.03;
+  } 
+  // DEAMBULAR
+  else {
+    m.x += (Math.random() - 0.5) * 0.01;
+    m.z += (Math.random() - 0.5) * 0.01;
+  }
+
+  // GAME OVER
+  if (dist < 0.4) {
+    alive = false;
+    gameoverScreen.style.display = "flex";
+  }
+
+  requestAnimationFrame(update);
+}
+</script>
+
+</body>
+</html>
